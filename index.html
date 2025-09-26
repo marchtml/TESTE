@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário PNAISC Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #10b981 !important;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+        .selected {
+             background-color: #dbeafe;
+             border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-blue-800">Questionário Interativo PNAISC</h1>
+            <p class="text-gray-600 mt-2">Teste seus conhecimentos sobre a Política Nacional de Atenção Integral à Saúde da Criança.</p>
+        </header>
+
+        <main id="quiz-container">
+            <!-- As seções do questionário serão injetadas aqui pelo JavaScript -->
+        </main>
+
+        <div id="results-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-lg shadow-2xl p-8 max-w-md w-full text-center">
+                <h2 class="text-2xl font-bold mb-4" id="results-title">Resultado</h2>
+                <p class="text-lg mb-6" id="results-text"></p>
+                <button onclick="closeModal()" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg hover:bg-blue-700 transition-colors">Fechar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // EIXO 1
+            {
+                eixo: 1,
+                pergunta: "Qual a importância da comunicação da atenção básica e as maternidades?",
+                opcoes: [
+                    { texto: "Apenas para transferir a responsabilidade do cuidado da gestante para a maternidade.", correta: false },
+                    { texto: "Para garantir a continuidade do cuidado, criando uma rede articulada de atenção desde o pré-natal até o pós-parto.", correta: true },
+                    { texto: "Exclusivamente para o agendamento de partos cesáreos.", correta: false },
+                    { texto: "Para reduzir os custos operacionais das maternidades.", correta: false }
+                ]
+            },
+            {
+                eixo: 1,
+                pergunta: "Como as equipes de saúde acompanham a gestão de risco?",
+                opcoes: [
+                    { texto: "A partir da avaliação do risco individual e coletivo, coordenando ações e acompanhando grupos vulneráveis.", correta: true },
+                    { texto: "Focando apenas em gestantes de baixo risco para otimizar o tempo.", correta: false },
+                    { texto: "Realizando exames apenas no final da gestação, para confirmar a ausência de riscos.", correta: false },
+                    { texto: "Apenas preenchendo formulários burocráticos sem avaliação contínua.", correta: false }
+                ]
+            },
+            {
+                eixo: 1,
+                pergunta: "Em que consiste a Alta qualificada do recém-nascido?",
+                opcoes: [
+                    { texto: "Na entrega de um kit de produtos de higiene para o bebê na saída da maternidade.", correta: false },
+                    { texto: "Em uma consulta com um especialista pediátrico antes da saída do hospital.", correta: false },
+                    { texto: "Na vinculação precoce da dupla mãe-bebê à Atenção Básica, com consulta já agendada.", correta: true },
+                    { texto: "Em garantir que o recém-nascido saia da maternidade com todas as vacinas aplicadas.", correta: false }
+                ]
+            },
+             {
+                eixo: 1,
+                pergunta: "O que consiste o 5° dia da saúde integral?",
+                opcoes: [
+                    { texto: "A primeira vacinação do bebê, que deve ocorrer até o quinto dia de vida.", correta: false },
+                    { texto: "Uma consulta conjunta para mãe e bebê entre o 3º e 5º dia de vida para detecção de riscos e necessidades.", correta: true },
+                    { texto: "Um programa de distribuição de suplementos vitamínicos para a mãe durante os primeiros 5 dias pós-parto.", correta: false },
+                    { texto: "O prazo máximo para o registro de nascimento da criança.", correta: false }
+                ]
+            },
+            {
+                eixo: 1,
+                pergunta: "Por que a prevenção da transmissão vertical do HIV e Sífilis é uma ação estratégica?",
+                opcoes: [
+                    { texto: "Porque reflete falhas no sistema de saúde, especialmente na qualidade do pré-natal, sendo um evento-sentinela.", correta: true },
+                    { texto: "Porque o tratamento para essas doenças em recém-nascidos é extremamente caro para o SUS.", correta: false },
+                    { texto: "Porque a testagem em gestantes é a única ação de saúde realizada durante o pré-natal.", correta: false },
+                    { texto: "Porque são as únicas doenças transmissíveis da mãe para o bebê.", correta: false }
+                ]
+            },
+            {
+                eixo: 1,
+                pergunta: "Qual a importância do parto humanizado?",
+                opcoes: [
+                    { texto: "Acelerar o processo do parto para liberar leitos na maternidade mais rapidamente.", correta: false },
+                    { texto: "Reduzir o custo do parto, utilizando menos intervenções médicas e equipamentos.", correta: false },
+                    { texto: "Garantir uma atenção qualificada, respeitando o protagonismo e a autonomia da mulher.", correta: true },
+                    { texto: "É um procedimento indicado apenas para partos sem qualquer tipo de risco.", correta: false }
+                ]
+            },
+
+            // EIXO 2
+            {
+                eixo: 2,
+                pergunta: "Qual a importância de estimular o aleitamento no pré-natal?",
+                opcoes: [
+                    { texto: "Para que a gestante decida se vai ou não amamentar, sem influência da equipe.", correta: false },
+                    { texto: "Para distribuir amostras grátis de fórmulas infantis como alternativa.", correta: false },
+                    { texto: "Para informar sobre os benefícios e manejo, preparando a mulher para iniciar e manter a lactação.", correta: true },
+                    { texto: "Para garantir que a mulher compre todos os acessórios de amamentação antes do parto.", correta: false }
+                ]
+            },
+            {
+                eixo: 2,
+                pergunta: "Como a Iniciativa Hospital Amigo da Criança (IHAC) contribui para o aleitamento materno?",
+                opcoes: [
+                    { texto: "Oferecendo um quarto privativo para todas as mães que desejam amamentar.", correta: false },
+                    { texto: "Implementando os '10 passos para o sucesso do aleitamento materno', como o contato pele a pele e o alojamento conjunto.", correta: true },
+                    { texto: "Proibindo a presença de acompanhantes para não atrapalhar a amamentação.", correta: false },
+                    { texto: "Garantindo que todos os bebês recebam complemento com fórmula para ganhar peso.", correta: false }
+                ]
+            },
+            {
+                eixo: 2,
+                pergunta: "O que é a Estratégia Amamenta e Alimenta Brasil (EAAB) e qual o seu objetivo?",
+                opcoes: [
+                    { texto: "Uma campanha de marketing para a venda de alimentos infantis orgânicos.", correta: false },
+                    { texto: "Um programa de distribuição de cestas básicas para lactantes.", correta: false },
+                    { texto: "Uma estratégia para formar profissionais da atenção básica para promoverem o aleitamento e a alimentação complementar saudável.", correta: true },
+                    { texto: "Uma lei que obriga todas as mães a amamentarem por no mínimo seis meses.", correta: false }
+                ]
+            },
+            {
+                eixo: 2,
+                pergunta: "Como o apoio à mulher trabalhadora que amamenta pode favorecer o aleitamento?",
+                opcoes: [
+                    { texto: "Oferecendo a opção de demissão voluntária com benefícios extras.", correta: false },
+                    { texto: "Criando condições como licença-maternidade estendida e salas de apoio à amamentação no trabalho.", correta: true },
+                    { texto: "Sugerindo o desmame precoce para não afetar a produtividade no trabalho.", correta: false },
+                    { texto: "Permitindo que a mulher trabalhe em casa, mas sem a licença-maternidade.", correta: false }
+                ]
+            },
+             {
+                eixo: 2,
+                pergunta: "Qual o papel da Rede de Bancos de Leite Humano?",
+                opcoes: [
+                    { texto: "Vender leite humano para mães que não podem amamentar.", correta: false },
+                    { texto: "Coletar, processar e distribuir leite humano doado para bebês internados, especialmente prematuros.", correta: true },
+                    { texto: "Realizar pesquisas sobre fórmulas infantis.", correta: false },
+                    { texto: "Armazenar o leite da própria mãe para que ela use quando voltar a trabalhar.", correta: false }
+                ]
+            },
+            {
+                eixo: 2,
+                pergunta: "Por que a implantação da NBCAL é importante?",
+                opcoes: [
+                    { texto: "Para aumentar a venda de mamadeiras e chupetas de marcas regulamentadas.", correta: false },
+                    { texto: "Para proibir a venda de qualquer tipo de fórmula infantil no país.", correta: false },
+                    { texto: "Para regular a promoção comercial de produtos que concorrem com o aleitamento, protegendo a amamentação.", correta: true },
+                    { texto: "Para definir o preço mínimo de alimentos para lactentes.", correta: false }
+                ]
+            },
+            {
+                eixo: 2,
+                pergunta: "De que maneira a mobilização social pode fortalecer o aleitamento materno?",
+                opcoes: [
+                    { texto: "Criticando publicamente as mães que não amamentam.", correta: false },
+                    { texto: "Criando leis que punem quem oferece fórmula para bebês.", correta: false },
+                    { texto: "Conscientizando a sociedade sobre a importância da amamentação e promovendo uma cultura de apoio, como no 'Agosto Dourado'.", correta: true },
+                    { texto: "Apenas por meio de posts em redes sociais, sem ações práticas.", correta: false }
+                ]
+            },
+             {
+                eixo: 2,
+                pergunta: "Quais os riscos das práticas alimentares inadequadas em crianças pequenas?",
+                opcoes: [
+                    { texto: "Apenas o desenvolvimento de um paladar seletivo para alguns alimentos.", correta: false },
+                    { texto: "Maior risco de doenças infecciosas, desnutrição, excesso de peso e carências de micronutrientes.", correta: true },
+                    { texto: "A criança se torna mais independente e aprende a comer sozinha mais cedo.", correta: false },
+                    { texto: "Não há riscos, desde que a criança esteja comendo qualquer tipo de alimento.", correta: false }
+                ]
+            },
+
+            // EIXO 3
+            {
+                eixo: 3,
+                pergunta: "Qual o objetivo do Eixo 3?",
+                opcoes: [
+                    { texto: "Focar exclusivamente na vacinação da criança.", correta: false },
+                    { texto: "Propor a vigilância e o estímulo ao pleno crescimento e desenvolvimento da criança, com foco na Primeira Infância.", correta: true },
+                    { texto: "Garantir a matrícula de todas as crianças na escola.", correta: false },
+                    { texto: "Controlar apenas o ganho de peso da criança para evitar a obesidade.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "O que significa o desenvolvimento na primeira infância (DPI)?",
+                opcoes: [
+                    { texto: "O aprendizado da leitura e escrita antes dos 5 anos.", correta: false },
+                    { texto: "O desenvolvimento da criança na faixa etária de 0 a 5 anos, período crucial para a formação de suas capacidades.", correta: true },
+                    { texto: "A fase em que a criança aprende a andar e a falar.", correta: false },
+                    { texto: "O desenvolvimento social da criança exclusivamente no ambiente escolar.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "Quais os 4 âmbitos do desenvolvimento humano citados?",
+                opcoes: [
+                    { texto: "Físico, financeiro, social e religioso.", correta: false },
+                    { texto: "Físico (crescimento), cognitivo (intelectual), neuropsicomotor e emocional.", correta: true },
+                    { texto: "Escolar, familiar, comunitário e individual.", correta: false },
+                    { texto: "Motor, linguístico, artístico e esportivo.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "Por que a Caderneta da Criança é uma ferramenta essencial?",
+                opcoes: [
+                    { texto: "Porque serve apenas como um álbum de recordações da infância.", correta: false },
+                    { texto: "Porque é obrigatória para a matrícula na escola, sendo seu único propósito.", correta: false },
+                    { texto: "Porque organiza a atenção e permite o acompanhamento e registro do crescimento e desenvolvimento da criança.", correta: true },
+                    { texto: "Porque contém apenas o calendário de vacinação.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "Como a atenção básica contribui para o acompanhamento do Crescimento e Desenvolvimento Infantil?",
+                opcoes: [
+                    { texto: "Apenas pesando a criança uma vez por ano.", correta: false },
+                    { texto: "Por meio do acompanhamento sistemático, com registro de peso, altura e IMC nas curvas de crescimento.", correta: true },
+                    { texto: "Oferecendo consultas apenas se a criança apresentar algum sintoma de doença.", correta: false },
+                    { texto: "Encaminhando todas as crianças para um especialista, sem avaliação prévia.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "De que forma o acompanhamento do IMC pode prevenir agravos futuros?",
+                opcoes: [
+                    { texto: "Identificando apenas crianças que estão abaixo do peso.", correta: false },
+                    { texto: "Permitindo a identificação precoce de riscos nutricionais como desnutrição ou obesidade, possibilitando intervenção.", correta: true },
+                    { texto: "O IMC não é uma medida relevante para crianças, apenas para adultos.", correta: false },
+                    { texto: "Calculando a quantidade exata de calorias que a criança deve consumir.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "Exemplo de agravo que pode ser identificado ainda na primeira infância?",
+                opcoes: [
+                    { texto: "Hipertensão arterial em idosos.", correta: false },
+                    { texto: "Calvície.", correta: false },
+                    { texto: "Anemia, risco nutricional (desnutrição/obesidade) e provável atraso no desenvolvimento.", correta: true },
+                    { texto: "Doenças cardíacas relacionadas ao envelhecimento.", correta: false }
+                ]
+            },
+            {
+                eixo: 3,
+                pergunta: "Quais ações devem estar presentes no Desenvolvimento Infantil?",
+                opcoes: [
+                    { texto: "Ações focadas apenas na reabilitação após a detecção de um problema.", correta: false },
+                    { texto: "Ações que perpassam todos os níveis: promoção, proteção, atendimento, detecção precoce e reabilitação.", correta: true },
+                    { texto: "Ações exclusivamente médicas, sem envolvimento de outros profissionais.", correta: false },
+                    { texto: "Ações de promoção realizadas apenas na escola.", correta: false }
+                ]
+            },
+
+             // EIXO 4
+            {
+                eixo: 4,
+                pergunta: "Qual é o objetivo do Eixo 4?",
+                opcoes: [
+                    { texto: "Tratar exclusivamente de doenças infecciosas raras na infância.", correta: false },
+                    { texto: "Qualificar o manejo de doenças prevalentes e crônicas, fomentando a atenção domiciliar.", correta: true },
+                    { texto: "Focar apenas na prevenção de acidentes domésticos.", correta: false },
+                    { texto: "Criar novos hospitais pediátricos em todas as cidades.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "O que significa AIDPI e qual a sua importância?",
+                opcoes: [
+                    { texto: "Agência Internacional de Doenças Pediátricas, que regula novos medicamentos.", correta: false },
+                    { texto: "Atenção Integrada às Doenças Prevalentes na Infância, estratégia para qualificar o manejo de doenças comuns.", correta: true },
+                    { texto: "Associação de Infectologistas para Doenças da Infância, focada em pesquisa.", correta: false },
+                    { texto: "Atendimento Imediato a Doenças Pulmonares Infantis, um protocolo de emergência.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "O que são as linhas de cuidado e qual a sua função para a saúde da criança?",
+                opcoes: [
+                    { texto: "São filas de espera organizadas nos hospitais.", correta: false },
+                    { texto: "São guias de tratamento que devem ser seguidos rigidamente, sem adaptação.", correta: false },
+                    { texto: "Articulam ações e serviços para romper a fragmentação e facilitar o percurso terapêutico da criança no sistema de saúde.", correta: true },
+                    { texto: "São linhas telefônicas de apoio para os pais.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "Como a atenção domiciliar pode beneficiar as crianças com doenças crônicas?",
+                opcoes: [
+                    { texto: "Isolando a criança do contato social para evitar infecções.", correta: false },
+                    { texto: "Oferecendo um cuidado integral e humanizado no conforto do lar, melhorando a qualidade de vida.", correta: true },
+                    { texto: "É uma opção mais cara e menos eficaz que a internação hospitalar.", correta: false },
+                    { texto: "Transferindo toda a responsabilidade do cuidado para a família.", correta: false }
+                ]
+            },
+             {
+                eixo: 4,
+                pergunta: "Qual o papel das equipes do SAD/Melhor em Casa?",
+                opcoes: [
+                    { texto: "Realizar apenas visitas sociais, sem procedimentos de saúde.", correta: false },
+                    { texto: "Acompanhar os casos de maior complexidade que necessitam de cuidado domiciliar.", correta: true },
+                    { texto: "Cuidar apenas de pacientes idosos, não incluindo crianças.", correta: false },
+                    { texto: "Fazer a reforma e adaptação das casas dos pacientes.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "Quais os benefícios da atenção domiciliar para crianças e familiares?",
+                opcoes: [
+                    { texto: "Aumento do estresse familiar por ter a equipe de saúde sempre em casa.", correta: false },
+                    { texto: "Maior risco de erros de medicação por falta de supervisão.", correta: false },
+                    { texto: "Melhora na qualidade de vida, conforto, acompanhamento personalizado e redução de riscos como infecções hospitalares.", correta: true },
+                    { texto: "Apenas a redução de custos para o hospital.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "Como a tecnologia influencia a sobrevida da criança?",
+                opcoes: [
+                    { texto: "A tecnologia sempre cura a doença da criança, eliminando a cronicidade.", correta: false },
+                    { texto: "Permite maior sobrevida, mas pode gerar dependência de dispositivos para funções vitais.", correta: true },
+                    { texto: "A tecnologia na saúde infantil se resume a aplicativos de celular para os pais.", correta: false },
+                    { texto: "Não tem influência significativa, pois as doenças crônicas não são afetadas pela tecnologia.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "Exemplo de um agravo que precisa de atendimento contínuo.",
+                opcoes: [
+                    { texto: "Um resfriado comum.", correta: false },
+                    { texto: "Um corte superficial no dedo.", correta: false },
+                    { texto: "Paralisia cerebral com dependência de tecnologia para alimentação ou respiração.", correta: true },
+                    { texto: "Uma dor de cabeça ocasional.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "Por que é importante evitar a fragmentação no acompanhamento das crianças?",
+                opcoes: [
+                    { texto: "Para garantir a integralidade do cuidado e evitar que a família precise 'peregrinar' por diversos serviços.", correta: true },
+                    { texto: "Porque centralizar tudo em um único médico é mais barato para o sistema.", correta: false },
+                    { texto: "Para que a criança não precise conhecer muitos profissionais de saúde.", correta: false },
+                    { texto: "Não é importante, a fragmentação permite que vários especialistas deem suas opiniões separadamente.", correta: false }
+                ]
+            },
+            {
+                eixo: 4,
+                pergunta: "A PNAISC contribui para garantir uma atenção a crianças com doenças crônicas?",
+                opcoes: [
+                    { texto: "Não, a PNAISC foca apenas em crianças saudáveis.", correta: false },
+                    { texto: "Sim, o Eixo 4 é inteiramente dedicado a essa população, estabelecendo estratégias de cuidado integral.", correta: true },
+                    { texto: "A PNAISC menciona o tema, mas não propõe ações práticas.", correta: false },
+                    { texto: "A PNAISC delega essa responsabilidade para planos de saúde privados.", correta: false }
+                ]
+            },
+
+            // Eixo 5
+            {
+                eixo: 5,
+                pergunta: "Qual o objetivo do Eixo 5?",
+                opcoes: [
+                    { texto: "Aumentar a punição para pais e responsáveis.", correta: false },
+                    { texto: "Articular ações para prevenção de violências e acidentes, e promoção da cultura de paz.", correta: true },
+                    { texto: "Criar abrigos para todas as crianças em situação de risco.", correta: false },
+                    { texto: "Focar apenas na violência que ocorre no ambiente escolar.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "Quais os tipos de violência mais comuns na infância citados?",
+                opcoes: [
+                    { texto: "Apenas a violência física.", correta: false },
+                    { texto: "Bullying e cyberbullying.", correta: false },
+                    { texto: "Sexual, física, psicológica, negligência e/ou abandono.", correta: true },
+                    { texto: "Violência verbal entre irmãos.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "Por que a prevenção de acidentes domésticos é considerada uma ação importante?",
+                opcoes: [
+                    { texto: "Porque os acidentes são uma importante causa de morte e invalidez na infância, gerando sofrimento e custos.", correta: true },
+                    { texto: "Porque os pais são sempre legalmente culpados quando um acidente acontece.", correta: false },
+                    { texto: "Porque é mais fácil prevenir acidentes do que tratar doenças.", correta: false },
+                    { texto: "Apenas para reduzir os custos das seguradoras de vida.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "O que significa promover a cultura de paz?",
+                opcoes: [
+                    { texto: "Ensinar as crianças a nunca discordarem dos adultos.", correta: false },
+                    { texto: "Realizar ações e campanhas educativas para a prevenção de violências, estimulando um ambiente seguro.", correta: true },
+                    { texto: "Meditar com as crianças todos os dias na escola.", correta: false },
+                    { texto: "Proibir qualquer tipo de brincadeira que envolva competição.", correta: false }
+                ]
+            },
+             {
+                eixo: 5,
+                pergunta: "Qual o papel dos profissionais especializados no atendimento a vítimas de violência?",
+                opcoes: [
+                    { texto: "Julgar e punir os agressores imediatamente.", correta: false },
+                    { texto: "Garantir um atendimento qualificado e integral à criança e sua família, de forma organizada.", correta: true },
+                    { texto: "Apenas preencher a notificação compulsória.", correta: false },
+                    { texto: "Oferecer uma compensação financeira à família da vítima.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "Como a atenção básica pode contribuir para a prevenção de acidentes?",
+                opcoes: [
+                    { texto: "Visitando todas as casas para instalar equipamentos de segurança.", correta: false },
+                    { texto: "Por meio de ações educativas, aproveitando seu contato próximo com as famílias para orientar.", correta: true },
+                    { texto: "Multando as famílias que vivem em casas consideradas de risco.", correta: false },
+                    { texto: "A atenção básica não tem papel na prevenção de acidentes, apenas no tratamento.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "Quais fatores de risco podem ser considerados nos acidentes infantis?",
+                opcoes: [
+                    { texto: "Apenas a condição financeira da família.", correta: false },
+                    { texto: "Fatores de risco, vulnerabilidade e o estágio de desenvolvimento da criança (comportamento exploratório).", correta: true },
+                    { texto: "Apenas o fato de a criança ser muito agitada.", correta: false },
+                    { texto: "O bairro onde a família mora.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "O que é a linha de cuidado para a atenção à violência?",
+                opcoes: [
+                    { texto: "Uma linha telefônica exclusiva para denúncias.", correta: false },
+                    { texto: "Uma estratégia que organiza os serviços de saúde para oferecer um atendimento integral e articulado às vítimas.", correta: true },
+                    { texto: "Um documento que descreve os tipos de punição para cada tipo de violência.", correta: false },
+                    { texto: "Um roteiro de perguntas que os profissionais devem fazer à criança.", correta: false }
+                ]
+            },
+            {
+                eixo: 5,
+                pergunta: "De que forma o protagonismo infantojuvenil contribui para a proteção da criança?",
+                opcoes: [
+                    { texto: "Dando à criança o poder de tomar todas as decisões sobre sua vida, sem a ajuda de adultos.", correta: false },
+                    { texto: "Promovendo a participação ativa de crianças na defesa de seus próprios direitos, dando-lhes voz e autonomia.", correta: true },
+                    { texto: "Incentivando crianças a se tornarem advogados e juízes.", correta: false },
+                    { texto: "Não contribui, pois crianças não têm maturidade para participar de decisões.", correta: false }
+                ]
+            },
+
+            // Eixo 6
+            {
+                eixo: 6,
+                pergunta: "Qual o objetivo do Eixo 6?",
+                opcoes: [
+                    { texto: "Criar escolas especiais separadas para crianças com deficiência.", correta: false },
+                    { texto: "Articular estratégias para a inclusão de crianças com deficiência ou em vulnerabilidade nas redes de atenção à saúde.", correta: true },
+                    { texto: "Oferecer benefícios financeiros para todas as famílias de crianças vulneráveis.", correta: false },
+                    { texto: "Focar apenas na saúde de crianças indígenas.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Quais adaptações pedagógicas devem ser feitas para crianças com deficiência?",
+                opcoes: [
+                    { texto: "Simplificar o conteúdo ao ponto de não representar um desafio para a criança.", correta: false },
+                    { texto: "Aprovar o aluno automaticamente, sem avaliação.", correta: false },
+                    { texto: "Atendimento educacional especializado, materiais acessíveis e o Plano Educacional Individualizado (PEI).", correta: true },
+                    { texto: "Manter a criança na mesma série até que ela aprenda, independentemente da idade.", correta: false }
+                ]
+            },
+             {
+                eixo: 6,
+                pergunta: "Por que o trabalho infantil é considerado uma forma de violência?",
+                opcoes: [
+                    { texto: "Porque ensina responsabilidade à criança desde cedo.", correta: false },
+                    { texto: "Porque priva a criança de sua infância, potencial e dignidade, sendo prejudicial ao seu desenvolvimento.", correta: true },
+                    { texto: "Apenas quando o trabalho é realizado em indústrias perigosas.", correta: false },
+                    { texto: "Porque impede a criança de ajudar nas tarefas domésticas.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Qual o prejuízo do trabalho infantil para o desenvolvimento da criança?",
+                opcoes: [
+                    { texto: "Nenhum, pois fortalece a criança para a vida adulta.", correta: false },
+                    { texto: "Compromete o desenvolvimento físico, cognitivo e psicológico, e afasta a criança da escola e do convívio social.", correta: true },
+                    { texto: "O único prejuízo é o cansaço físico.", correta: false },
+                    { texto: "A criança ganha independência financeira mais cedo.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Como os pais podem participar do processo educacional de crianças com deficiência?",
+                opcoes: [
+                    { texto: "Apenas assinando o boletim no final do ano.", correta: false },
+                    { texto: "Participando ativamente das decisões pedagógicas e exigindo os recursos necessários da escola.", correta: true },
+                    { texto: "Não devem participar, para não interferir no trabalho dos professores.", correta: false },
+                    { texto: "Realizando doações financeiras para a escola.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Qual a importância do protocolo para a proteção de crianças em situação de risco e desastres?",
+                opcoes: [
+                    { texto: "É um documento burocrático com pouca aplicação prática.", correta: false },
+                    { texto: "Garantir uma resposta organizada e eficaz para proteger essas crianças em momentos de crise.", correta: true },
+                    { texto: "Serve para registrar o número de crianças afetadas por desastres.", correta: false },
+                    { texto: "É um guia para a reconstrução de cidades após desastres.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Quais grupos de crianças são contemplados no Eixo 6?",
+                opcoes: [
+                    { texto: "Apenas crianças com deficiências físicas.", correta: false },
+                    { texto: "Crianças com deficiência, indígenas, negras, quilombolas, do campo, de rua e em situação de trabalho infantil.", correta: true },
+                    { texto: "Apenas crianças que vivem em áreas urbanas.", correta: false },
+                    { texto: "Crianças de famílias com alta renda.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "O que a lei garante para crianças com deficiência em relação à escola?",
+                opcoes: [
+                    { texto: "Que a escola pode cobrar uma taxa extra pela matrícula.", correta: false },
+                    { texto: "O direito de frequentar escolas regulares, proibindo a recusa de matrícula e garantindo acessibilidade.", correta: true },
+                    { texto: "A matrícula apenas em escolas especiais, separadas das demais crianças.", correta: false },
+                    { texto: "Que a criança deve se adaptar à escola, e não o contrário.", correta: false }
+                ]
+            },
+            {
+                eixo: 6,
+                pergunta: "Por que o acesso regular à escola é importante para crianças com deficiência?",
+                opcoes: [
+                    { texto: "Porque é um direito que garante inclusão social, desenvolvimento e combate a discriminação.", correta: true },
+                    { texto: "Para que os pais tenham um lugar para deixar os filhos enquanto trabalham.", correta: false },
+                    { texto: "Não é tão importante, a educação em casa é mais eficaz para essas crianças.", correta: false },
+                    { texto: "Para que a criança aprenda a conviver com as dificuldades e o preconceito.", correta: false }
+                ]
+            },
+
+            // Eixo 7
+            {
+                eixo: 7,
+                pergunta: "Qual a finalidade da Declaração de Óbito (DO)?",
+                opcoes: [
+                    { texto: "Apenas para que a família possa realizar o enterro.", correta: false },
+                    { texto: "Cumprir exigências legais, garantir cidadania e servir como fonte de dados para estatísticas de saúde.", correta: true },
+                    { texto: "É um documento interno do hospital, sem valor legal.", correta: false },
+                    { texto: "Serve para iniciar o processo de herança da família.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Qual a importância da análise de evitabilidade de óbitos?",
+                opcoes: [
+                    { texto: "Para punir os profissionais de saúde que cometeram erros.", correta: false },
+                    { texto: "Possibilita avaliar e implementar medidas para prevenir novas mortes que poderiam ser evitadas.", correta: true },
+                    { texto: "É um procedimento meramente estatístico, sem impacto na prática.", correta: false },
+                    { texto: "Para classificar os hospitais como bons ou ruins.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Qual a importância da vigilância do óbito infantil e materno?",
+                opcoes: [
+                    { texto: "Apenas para manter os números de mortalidade atualizados.", correta: false },
+                    { texto: "Monitorar a mortalidade, melhorar registros e orientar ações para evitar novas ocorrências.", correta: true },
+                    { texto: "Para comparar os dados do Brasil com os de outros países.", correta: false },
+                    { texto: "É uma forma de controle do governo sobre as famílias.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Por que a maioria dos óbitos maternos, fetais e infantis são considerados evitáveis?",
+                opcoes: [
+                    { texto: "Porque a medicina moderna pode curar todas as doenças.", correta: false },
+                    { texto: "Porque estão associados a falhas no acesso e na qualidade da assistência à saúde.", correta: true },
+                    { texto: "É um termo usado para confortar as famílias, mas não reflete a realidade.", correta: false },
+                    { texto: "Porque a culpa é sempre da gestante ou da mãe por não seguir as orientações.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Por que a mortalidade materna é uma violação de direitos humanos?",
+                opcoes: [
+                    { texto: "Porque todas as mortes são uma violação de direitos.", correta: false },
+                    { texto: "Porque é uma tragédia evitável em mais de 90% dos casos, mostrando uma falha do Estado em proteger a vida.", correta: true },
+                    { texto: "Porque afeta desproporcionalmente mulheres de países desenvolvidos.", correta: false },
+                    { texto: "A mortalidade materna não é considerada uma violação de direitos.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Como a vigilância do óbito pode contribuir para a qualidade da assistência?",
+                opcoes: [
+                    { texto: "Identificando falhas e recomendando medidas para corrigir problemas, prevenindo novas mortes.", correta: true },
+                    { texto: "Aumentando a burocracia nos serviços de saúde.", correta: false },
+                    { texto: "Não contribui, pois a análise acontece muito tempo depois do óbito.", correta: false },
+                    { texto: "Apenas expondo os erros dos profissionais publicamente.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Quais são as etapas do processo de vigilância do óbito?",
+                opcoes: [
+                    { texto: "Apenas o preenchimento da Declaração de Óbito.", correta: false },
+                    { texto: "Identificação, seleção para investigação, investigações (domicílio/hospitais) e estudo do caso.", correta: true },
+                    { texto: "Apenas a entrevista com a família do falecido.", correta: false },
+                    { texto: "Análise de documentos, sem investigação de campo.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Quais os principais critérios para a investigação dos óbitos infantis e fetais?",
+                opcoes: [
+                    { texto: "Apenas óbitos ocorridos em hospitais de grande porte.", correta: false },
+                    { texto: "Apenas óbitos de crianças com mais de um ano de idade.", correta: false },
+                    { texto: "Óbitos neonatais, pós-neonatais, fetais e os ocorridos em domicílio.", correta: true },
+                    { texto: "Apenas óbitos por causas externas, como acidentes.", correta: false }
+                ]
+            },
+            {
+                eixo: 7,
+                pergunta: "Por que a mortalidade infantil ainda é um desafio, mesmo com sua redução?",
+                opcoes: [
+                    { texto: "Porque os níveis ainda são altos e a maioria das mortes é evitável, mostrando falhas no sistema.", correta: true },
+                    { texto: "Porque os dados atuais não são confiáveis.", correta: false },
+                    { texto: "Não é mais um desafio, o Brasil já atingiu níveis de países desenvolvidos.", correta: false },
+                    { texto: "Porque a população infantil está diminuindo.", correta: false }
+                ]
+            }
+
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsModal = document.getElementById('results-modal');
+        const resultsTitle = document.getElementById('results-title');
+        const resultsText = document.getElementById('results-text');
+
+        function renderQuiz() {
+            let currentEixo = 0;
+            let output = '';
+
+            quizData.forEach((q, index) => {
+                if (q.eixo !== currentEixo) {
+                    if (currentEixo !== 0) {
+                        output += `
+                            <div class="mt-8 text-center">
+                                <button onclick="checkAnswers(${currentEixo})" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors shadow-md">Verificar Respostas - Eixo ${currentEixo}</button>
+                            </div>
+                        </section>`;
+                    }
+                    currentEixo = q.eixo;
+                    output += `
+                    <section id="eixo-${currentEixo}" class="mb-12 bg-white p-6 rounded-xl shadow-lg">
+                        <h2 class="text-2xl font-bold mb-6 text-blue-700 border-b-2 border-blue-200 pb-2">Eixo ${currentEixo}</h2>
+                    `;
+                }
+
+                output += `
+                <div class="mb-8 question-block" data-eixo="${currentEixo}" data-question-index="${index}">
+                    <p class="font-semibold text-lg mb-4">${index + 1}. ${q.pergunta}</p>
+                    <div class="space-y-3">
+                `;
+                q.opcoes.forEach((opcao, i) => {
+                    output += `
+                        <label class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors option-label">
+                            <input type="radio" name="question${index}" value="${i}" class="hidden">
+                            <span class="w-5 h-5 border-2 border-gray-400 rounded-full mr-4 flex-shrink-0 radio-custom"></span>
+                            <span>${opcao.texto}</span>
+                        </label>
+                    `;
+                });
+                output += `</div></div>`;
+            });
+
+            // Fechar a última seção e adicionar o último botão
+            output += `
+                <div class="mt-8 text-center">
+                    <button onclick="checkAnswers(${currentEixo})" class="bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors shadow-md">Verificar Respostas - Eixo ${currentEixo}</button>
+                </div>
+            </section>`;
+            
+            quizContainer.innerHTML = output;
+
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    const name = event.target.name;
+                    document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+                         r.parentElement.classList.remove('selected');
+                    });
+                    event.target.parentElement.classList.add('selected');
+                });
+            });
+        }
+        
+        function checkAnswers(eixo) {
+            const questionsInEixo = document.querySelectorAll(`.question-block[data-eixo='${eixo}']`);
+            let score = 0;
+            let total = questionsInEixo.length;
+
+            questionsInEixo.forEach(questionBlock => {
+                const questionIndex = parseInt(questionBlock.dataset.questionIndex);
+                const questionData = quizData[questionIndex];
+                const selectedOption = questionBlock.querySelector(`input[name='question${questionIndex}']:checked`);
+                
+                const labels = questionBlock.querySelectorAll('.option-label');
+                labels.forEach(label => {
+                    label.classList.remove('correct', 'incorrect');
+                });
+
+                if (selectedOption) {
+                    const answerIndex = parseInt(selectedOption.value);
+                    const isCorrect = questionData.opcoes[answerIndex].correta;
+
+                    if (isCorrect) {
+                        score++;
+                        selectedOption.parentElement.classList.add('correct');
+                    } else {
+                        selectedOption.parentElement.classList.add('incorrect');
+                        // Mostra a correta
+                        const correctIndex = questionData.opcoes.findIndex(opt => opt.correta);
+                        labels[correctIndex].classList.add('correct');
+                    }
+                } else {
+                    // Se nenhuma opção for selecionada, marca a correta
+                     const correctIndex = questionData.opcoes.findIndex(opt => opt.correta);
+                     labels[correctIndex].classList.add('correct');
+                }
+            });
+
+            resultsTitle.textContent = `Resultado - Eixo ${eixo}`;
+            resultsText.textContent = `Você acertou ${score} de ${total} perguntas!`;
+            resultsModal.classList.remove('hidden');
+            resultsModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            resultsModal.classList.add('hidden');
+            resultsModal.classList.remove('flex');
+        }
+
+        window.onload = renderQuiz;
+    </script>
+
+</body>
+</html>
